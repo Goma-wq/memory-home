@@ -1,0 +1,25 @@
+/* touch-fit.css — 2026-12-10 手機/平板適配(外殼;放在所有樣式最後)。搭配 viewport-fit.js。 */
+html,body{overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-width:0}
+.app-shell{height:100vh;height:100dvh;min-height:0}
+/* 有網址列的瀏覽器:100vh 比看得到的高,改用 100dvh */
+@supports (height:100dvh){
+  .es-stage,.aw-stage{width:min(100vw,calc(100dvh * 16 / 9))}
+  .ev3-frame{width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw)}
+}
+/* 觸控:不要雙擊縮放、長按選字與放大鏡;輸入框例外 */
+html.mm-touch body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.mm-touch input,html.mm-touch textarea{-webkit-user-select:text;user-select:text}
+/* 整頁被縮小時,外殼的小圖示鈕反向放大(--mm-ui),手指才好按;裝扮台的鈕排在頁首列裡,維持原尺寸。
+   地圖小人跟著遊戲頁框的縮放(--mm-fs) */
+html.mm-touch body:not(.cv-top-fs) :is(.shell-fullscreen,.sk-btn){width:calc(44px*var(--mm-ui,1));height:calc(44px*var(--mm-ui,1))}
+html.mm-touch body:not(.cv-top-fs) .shell-fullscreen img{width:calc(32px*var(--mm-ui,1));height:calc(32px*var(--mm-ui,1))}
+html.mm-touch body:not(.cv-top-fs) .sk-btn svg{width:calc(28px*var(--mm-ui,1));height:calc(28px*var(--mm-ui,1))}
+#cursor-character{width:calc(192px*var(--mm-fs,1));height:calc(192px*var(--mm-fs,1))}
+/* iPhone 沒有全螢幕鈕:房間裡的喇叭鈕自己移到「物品」鈕上方,不要被蓋住 */
+html.mm-touch body[data-in-room="1"]:not(:has(.shell-fullscreen)) .sk-btn{left:calc(26px*var(--mm-fs,1))!important;bottom:calc(120px*var(--mm-fs,1))!important}
+html.mm-touch body[data-in-room="1"]:not(.cv-top-fs) .shell-fullscreen{left:calc(26px*var(--mm-fs,1));bottom:calc(120px*var(--mm-fs,1))}
+html.mm-touch body[data-in-room="1"][data-items-btn="0"] .shell-fullscreen{left:6px;bottom:6px;opacity:.8}
+html.mm-touch body[data-in-room="1"][data-items-btn="0"] .sk-btn{opacity:.8}
+html.mm-touch body[data-in-room="1"][data-items-btn="0"]:not(:has(.shell-fullscreen)) .sk-btn{left:6px!important;bottom:6px!important}
