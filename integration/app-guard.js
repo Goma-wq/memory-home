@@ -34,7 +34,9 @@
     /* ---- 4 觸控 ---- */
     if (touch && w !== window) {
       const st = d.createElement('style');
-      st.textContent = 'html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}';
+      st.textContent = 'html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}'
+        + '*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'   /* 手機省電:背景模糊很吃 GPU,關掉(底色仍在) */
+        + '@media (orientation:landscape){html,body{overflow:hidden}}';   /* 橫放時鎖住頁面拖移,避免畫面被拖歪 */
       (d.head || d.documentElement).appendChild(st);
     }
     /* ---- 3 聽力房 ---- */
@@ -90,6 +92,14 @@
     d.addEventListener('close', () => { asking = false; d.remove(); });
     doc.body.appendChild(d); d.showModal();
   });
+
+  /* ---- 6 手機:玩的時候不讓螢幕自動休眠(休眠會讓聲音被系統暫停、回來後常常沒聲音) ---- */
+  if (touch && navigator.wakeLock) {
+    let lock = null;
+    const hold = () => { if (lock || doc.hidden) return; navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => { }); };
+    ['pointerup', 'touchend'].forEach(n => doc.addEventListener(n, hold, { passive: true }));
+    doc.addEventListener('visibilitychange', () => { if (!doc.hidden) hold(); });
+  }
 
   /* ---- 5 Service Worker ---- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1\b/.test(location.search)))

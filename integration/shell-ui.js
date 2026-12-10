@@ -37,6 +37,12 @@
     btn.onclick=()=>{
       if(deferred){deferred.prompt();deferred=null;return;}
       const d=document.createElement('dialog');d.className='app-dialog';
+      const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inChrome=/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+      if(ios&&inChrome){
+        d.innerHTML='<h2>想要全螢幕玩嗎?</h2><p>iPhone / iPad 的 Chrome 沒有全螢幕功能(這是 iOS 的限制)。</p><p>請改用 <b>Safari</b> 開啟本頁,再點下方「分享」圖示 →「加入主畫面」,之後從主畫面圖示開啟,就是沒有網址列的全螢幕。</p><div class="dialog-actions"><button class="soft-button" type="button" data-a="copy">複製網址</button> <button class="primary-button" type="button" data-a="ok">知道了</button></div>';
+        d.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='copy'){try{navigator.clipboard.writeText(location.href.split('#')[0]);e.target.textContent='已複製,請到 Safari 貼上';}catch(er){e.target.textContent=location.href;}}if(a==='ok')d.close();});
+        d.addEventListener('close',()=>d.remove());document.body.appendChild(d);d.showModal();return;
+      }
       d.innerHTML='<h2>想要全螢幕玩嗎?</h2><p>這個瀏覽器不能直接切換全螢幕。請這樣做:</p><p><b>iPhone / iPad(Safari)</b>:點下方「分享」圖示 →「加入主畫面」,之後從主畫面的圖示開啟遊戲,就是沒有網址列的全螢幕。</p><p><b>Android(Chrome)</b>:點右上角「⋮」→「加到主畫面」或「安裝應用程式」。</p><div class="dialog-actions"><button class="primary-button" type="button">知道了</button></div>';
       d.querySelector('button').onclick=()=>d.close();
       d.addEventListener('close',()=>d.remove());

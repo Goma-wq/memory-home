@@ -44,7 +44,8 @@
       reverb.buffer = ir; revSend = ctx.createGain(); revSend.gain.value = .32; revRet = ctx.createGain(); revSend.connect(reverb); reverb.connect(revRet); revRet.connect(musicBus);
       applyVolumes();
     }
-    if (ctx.state === "suspended") ctx.resume().catch(() => { });
+    /* iOS 被來電/鎖屏/切 app 打斷後狀態是 "interrupted",不是 "suspended";都要恢復 */
+    if (ctx.state !== "running") { try { const r = ctx.resume(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
     return ctx;
   }
   function applyVolumes() {
@@ -657,8 +658,25 @@
   }
 
   /* ======================= 解鎖、互動偵測 ======================= */
+  /* iPhone:① 靜音鍵開著時網頁聲音會被消音 → 把音訊工作階段設成「播放」並用一段無聲 <audio> 保持;
+     ② iOS 只承認 touchend/click 才能解鎖或恢復聲音(pointerdown 不算) */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let keepAlive = null;
+  function iosAudioSession() {
+    if (!IOS) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
+    if (keepAlive) { if (keepAlive.paused) { try { keepAlive.play().catch(() => { }); } catch (e) { } } return; }
+    try {
+      const n = 4410, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+      keepAlive = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+      keepAlive.loop = true; keepAlive.volume = .01; keepAlive.setAttribute("playsinline", ""); keepAlive.play().catch(() => { });
+    } catch (e) { }
+  }
   function unlock() {
     syncCinematic();
+    iosAudioSession();
     if (!ensure()) return;
     if (!unlocked) { unlocked = true; refreshMusic(); }   /* 不再預載真人語氣錄音 */
   }
@@ -703,6 +721,7 @@
       const c = e.target.closest && e.target.closest(CLICKABLE);
       if (c || isHand(e.target, win)) sfx(classify(c || e.target));
     }, true);
+    ["touchend", "click"].forEach(n => doc.addEventListener(n, unlock, { capture: true, passive: true }));
     doc.addEventListener("keydown", e => {
       unlock();
       if (e.key === "Escape" && !e.repeat && api.toggleSettings) {

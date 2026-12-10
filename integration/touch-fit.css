@@ -23,3 +23,7 @@ html.mm-touch body[data-in-room="1"]:not(.cv-top-fs) .shell-fullscreen{left:calc
 html.mm-touch body[data-in-room="1"][data-items-btn="0"] .shell-fullscreen{left:6px;bottom:6px;opacity:.8}
 html.mm-touch body[data-in-room="1"][data-items-btn="0"] .sk-btn{opacity:.8}
 html.mm-touch body[data-in-room="1"][data-items-btn="0"]:not(:has(.shell-fullscreen)) .sk-btn{left:6px!important;bottom:6px!important}
+
+/* 手機省電:背景模糊很吃 GPU,關掉(底色仍在);橫放時鎖住頁面拖移,避免畫面被拖歪 */
+html.mm-touch *,html.mm-touch *::before,html.mm-touch *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (orientation:landscape){html.mm-touch,html.mm-touch body{overflow:hidden}}
