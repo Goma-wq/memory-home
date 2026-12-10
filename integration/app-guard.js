@@ -115,6 +115,8 @@
       L.push('inner ' + sz(window) + ' screen ' + screen.width + 'x' + screen.height + ' dpr ' + devicePixelRatio + ' ' + (UAIOS() ? 'iOS' : 'other') + (/CriOS/.test(navigator.userAgent) ? '/Chrome' : ''));
       L.push('visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' scale ' + vv.scale.toFixed(3) : '-') + ' | meta ' + ((doc.querySelector('meta[name=viewport]') || {}).content || '-'));
       L.push('safe T' + ps.paddingTop + ' R' + ps.paddingRight + ' B' + ps.paddingBottom + ' L' + ps.paddingLeft + ' | frameScale ' + (window.ViewportFit ? ViewportFit.frameScale.toFixed(3) : '-') + ' | ' + (matchMedia('(orientation:portrait)').matches ? 'portrait' : 'landscape'));
+      const U = ['100vh', '100dvh', '100svh', '100lvh'].map(u => { const d = doc.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + u; doc.body.appendChild(d); const h = d.offsetHeight; d.remove(); return u.slice(3) + '=' + h; });
+      L.push('units ' + U.join(' ') + ' | shell ' + ['.app-shell', '#integrated-game-frame'].map(q => { const e = doc.querySelector(q), r = e && e.getBoundingClientRect(); return q.replace('#integrated-game-frame', 'frame') + ' ' + (r ? Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) : '-'); }).join(' | '));
       const walk = (w, path, depth) => {
         for (let i = 0; i < w.frames.length && depth < 4; i++) {
           let f, fe; try { f = w.frames[i]; fe = f.frameElement; } catch (e) { continue; }
