@@ -101,6 +101,37 @@
     doc.addEventListener('visibilitychange', () => { if (!doc.hidden) hold(); });
   }
 
+  /* ---- 7 診斷:網址後面加 ?debug=1,畫面上方即時顯示各層尺寸(手機畫面異常時截圖給開發者) ---- */
+  if (/[?&]debug=1\b/.test(location.search)) addEventListener('load', () => {
+    const box = doc.createElement('pre');
+    box.style.cssText = 'position:fixed;left:50%;top:2px;transform:translateX(-50%) scale(var(--dbg,1));transform-origin:top center;z-index:2147483600;margin:0;padding:4px 8px;background:#000d;color:#7cfc9a;font:12px/1.3 monospace;pointer-events:none;white-space:pre';
+    doc.body.appendChild(box);
+    const probe = doc.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    doc.body.appendChild(probe);
+    const sz = w => { try { return Math.round(w.innerWidth) + 'x' + Math.round(w.innerHeight); } catch (e) { return '?'; } };
+    const tick = () => {
+      const vv = window.visualViewport, ps = getComputedStyle(probe), L = [];
+      L.push('inner ' + sz(window) + ' screen ' + screen.width + 'x' + screen.height + ' dpr ' + devicePixelRatio + ' ' + (UAIOS() ? 'iOS' : 'other') + (/CriOS/.test(navigator.userAgent) ? '/Chrome' : ''));
+      L.push('visual ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' scale ' + vv.scale.toFixed(3) : '-') + ' | meta ' + ((doc.querySelector('meta[name=viewport]') || {}).content || '-'));
+      L.push('safe T' + ps.paddingTop + ' R' + ps.paddingRight + ' B' + ps.paddingBottom + ' L' + ps.paddingLeft + ' | frameScale ' + (window.ViewportFit ? ViewportFit.frameScale.toFixed(3) : '-') + ' | ' + (matchMedia('(orientation:portrait)').matches ? 'portrait' : 'landscape'));
+      const walk = (w, path, depth) => {
+        for (let i = 0; i < w.frames.length && depth < 4; i++) {
+          let f, fe; try { f = w.frames[i]; fe = f.frameElement; } catch (e) { continue; }
+          if (!fe || !fe.getClientRects().length) continue;
+          const r = fe.getBoundingClientRect(), src = (fe.getAttribute('src') || '').split('?')[0].split('/').slice(-2).join('/');
+          let z = ''; try { z = f.document.documentElement.style.getPropertyValue('--r1-z'); } catch (e) { }
+          L.push(path + '> ' + src + ' box ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' inner ' + sz(f) + (z ? ' r1z ' + z : ''));
+          walk(f, path + '  ', depth + 1);
+        }
+      };
+      walk(window, '', 0);
+      box.textContent = L.join('\n');
+    };
+    const UAIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    setInterval(tick, 700); tick();
+  });
+
   /* ---- 5 Service Worker ---- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1\b/.test(location.search)))
     addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => { }), 1500));
