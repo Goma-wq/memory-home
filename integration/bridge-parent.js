@@ -86,7 +86,7 @@
     const player=buildPlayer(),key=JSON.stringify(player);
     try{localStorage.setItem(PLAYER_KEY,JSON.stringify(player))}catch(e){}
     MapWalker.select(state.base,state);
-    if(key!==loadedKey){loadedKey=key;mapActive=false;frame.src='game/index.html?b=20261210-1'}
+    if(key!==loadedKey){loadedKey=key;mapActive=false;frame.src='game/index.html?b=20261211-1'}
     showScreen('map');
   }
   $('#go-adventure').onclick=()=>{

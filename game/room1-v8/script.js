@@ -2037,6 +2037,37 @@ document.addEventListener("keyup", (event) => {
   exploreKeys.delete(key);
 });
 
+/* 觸控裝置:探索小遊戲的螢幕方向鍵(手機/平板沒有鍵盤)。按住移動,放開停止;只在探索畫面顯示。 */
+(function setupExploreTouchPad() {
+  const touchLike = window.matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0;
+  if (!touchLike || !impactRunnerView) return;
+  const pad = document.createElement("div");
+  pad.className = "explore-touchpad";
+  pad.hidden = true;
+  pad.setAttribute("aria-label", "移動方向鈕");
+  const dirs = [["arrowup", "▲", "往上走"], ["arrowleft", "◀", "往左走"], ["arrowdown", "▼", "往下走"], ["arrowright", "▶", "往右走"]];
+  dirs.forEach(([key, label, name]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "explore-touchpad-btn dir-" + key.slice(5);
+    b.textContent = label;
+    b.setAttribute("aria-label", name);
+    const press = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { } exploreKeys.add(key); b.classList.add("on"); };
+    const release = () => { exploreKeys.delete(key); b.classList.remove("on"); };
+    b.addEventListener("pointerdown", press);
+    ["pointerup", "pointercancel", "lostpointercapture", "pointerleave"].forEach((n) => b.addEventListener(n, release));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    pad.appendChild(b);
+  });
+  document.body.appendChild(pad);
+  const sync = () => {
+    const show = !impactRunnerView.hidden && exploreGameActive && !exploreDialogOpen && !exploreCompleted;
+    if (pad.hidden === show) pad.hidden = !show;
+    if (!show && exploreKeys.size) { exploreKeys.delete("arrowup"); exploreKeys.delete("arrowdown"); exploreKeys.delete("arrowleft"); exploreKeys.delete("arrowright"); }
+  };
+  setInterval(sync, 200);
+})();
+
 
 // ------------------------------
 // V8：臺南 ICOPE 醫療資源任務

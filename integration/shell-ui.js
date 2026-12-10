@@ -25,6 +25,26 @@
     sync();document.body.appendChild(btn);
   }
 
+  /* iPhone / 部分瀏覽器沒有網頁全螢幕功能:同一顆按鈕改成教玩家「加到主畫面」,從主畫面開啟就是全螢幕(沒有網址列) */
+  const standalone=window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+  if(!canFs&&!standalone){
+    const btn=document.createElement('button');
+    btn.id='shell-fullscreen';btn.className='shell-fullscreen';btn.type='button';
+    const img=document.createElement('img');img.alt='';img.draggable=false;img.src='assets/ui-shell/icon-fullscreen-enter.png';btn.appendChild(img);
+    btn.setAttribute('aria-label','如何全螢幕');btn.title='如何全螢幕';
+    let deferred=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+    btn.onclick=()=>{
+      if(deferred){deferred.prompt();deferred=null;return;}
+      const d=document.createElement('dialog');d.className='app-dialog';
+      d.innerHTML='<h2>想要全螢幕玩嗎?</h2><p>這個瀏覽器不能直接切換全螢幕。請這樣做:</p><p><b>iPhone / iPad(Safari)</b>:點下方「分享」圖示 →「加入主畫面」,之後從主畫面的圖示開啟遊戲,就是沒有網址列的全螢幕。</p><p><b>Android(Chrome)</b>:點右上角「⋮」→「加到主畫面」或「安裝應用程式」。</p><div class="dialog-actions"><button class="primary-button" type="button">知道了</button></div>';
+      d.querySelector('button').onclick=()=>d.close();
+      d.addEventListener('close',()=>d.remove());
+      document.body.appendChild(d);d.showModal();
+    };
+    document.body.appendChild(btn);
+  }
+
   /* 直立小螢幕提示：只提醒，可按「仍要繼續」關閉，本次開啟網頁期間不再出現 */
   const mq=window.matchMedia('(orientation:portrait) and (max-width:700px)');
   let dismissed=false;

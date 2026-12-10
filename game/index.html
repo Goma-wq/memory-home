@@ -1378,6 +1378,12 @@ const roomData = {
       const f = $(`#room${n}Frame`);
       if(!f || !f.contentWindow || !f.getAttribute("src") || f.getAttribute("src") === "about:blank") continue;
       const active = screens[`room${n}External`].classList.contains("active");
+      /* 手機/平板記憶體少:已通關、不在畫面上的房間直接卸載(再進去會重新載入),避免越玩越卡甚至閃退 */
+      try{
+        if(!active && state.completed.has(n) && window.top.ViewportFit && window.top.ViewportFit.touch){
+          f.src = "about:blank"; roomLoaded[n] = false; continue;
+        }
+      }catch(e){}
       try{ f.contentWindow.postMessage({type: active ? "memoryMaze:resume" : "memoryMaze:pause"}, "*"); }catch(e){}
     }
     syncHudHeight();

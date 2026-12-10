@@ -6,6 +6,7 @@
    - 2026-12-10:畫面開始前一律用 waitFor 等圖載好(載入閘門),進房前等 roomCritical(n),進房後 enterRoom(n) 背景下載該房其餘的圖。
    - 單張逾時 30 秒重試,最多 3 次;都失敗就回報錯誤(呼叫端原本就有退路,遊戲不會卡住)。 */
 window.AssetLoader = (() => {
+  const TOUCH = !!(window.ViewportFit && ViewportFit.touch);
   const MAX = 4, TIMEOUT = 30000, TRIES = 3;
   /* 數字越小越先下載。intro0 = 片頭第一個畫面 */
   const PRIO = { now: 0, intro0: 1, intro: 2, introhall: 3, atlas: 4, walk: 5, inroom: 5.5, room: 6, ending: 7 };
@@ -34,18 +35,18 @@ window.AssetLoader = (() => {
       if (bp > 0 && !released) return;          // 背景下載等首頁畫好
       if (bp >= 4 && frameBusy()) return;
       const j = queue.splice(best, 1)[0]; active++;
-      fetchImg(j.url).then(j.resolve, e => { jobs.delete(j.url); dead.add(j.url); j.reject(e); })
+      fetchImg(j.url, j.group).then(j.resolve, e => { jobs.delete(j.url); dead.add(j.url); j.reject(e); })
         .finally(() => { active--; loaded++; j.done = true; setTimeout(() => { j.promise = null; }, 0); pump(); });   /* 不留著圖(手機記憶體);之後再要就從瀏覽器快取拿 */
     }
   }
-  function fetchImg(url) {
+  function fetchImg(url, group) {
     return new Promise((resolve, reject) => {
       let n = 0;
       const go = () => {
         n++;
         const im = new Image(); let over = false;
         const t = setTimeout(() => { over = true; im.src = ""; retry(new Error("逾時:" + url)); }, TIMEOUT);
-        im.onload = () => { if (over) return; clearTimeout(t); Promise.resolve(im.decode ? im.decode() : 0).catch(() => { }).then(() => resolve(im)); };
+        im.onload = () => { if (over) return; clearTimeout(t); Promise.resolve(im.decode && !(TOUCH && prio(group || 'now') >= PRIO.room) ? im.decode() : 0).catch(() => { }).then(() => resolve(im)); };
         im.onerror = () => { if (over) return; clearTimeout(t); retry(new Error("載入失敗:" + url)); };
         im.src = url;
       };
