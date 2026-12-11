@@ -2,7 +2,7 @@
    - 圖片、音樂:先用裝置上的;存超過 1 天的,用完後在背景跟伺服器核對(沒變只花很小的流量)。
    - 網頁、程式、樣式:一律先問伺服器(改版立刻生效),連不上時才用裝置上的舊版。
    - 換了圖想讓所有人立刻看到新圖:把 VERSION 改掉再上傳,舊快取會整批清掉。 */
-const VERSION = '20261210-1', CACHE = 'memory-maze-' + VERSION, DAY = 864e5;
+const VERSION = '20261212-1', CACHE = 'memory-maze-' + VERSION, DAY = 864e5;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
